@@ -1,0 +1,380 @@
+/* CSS Variables */
+:root {
+  --primary: #e63946;
+  --primary-light: #ff6b6b;
+  --dark: #0d1117;
+  --dark-surface: #161b22;
+  --dark-card: #21262d;
+  --light: #f8f9fa;
+  --text-muted: #8b949e;
+  --gradient-primary: linear-gradient(135deg, #e63946 0%, #ff6b6b 100%);
+}
+
+/* Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--dark);
+  color: var(--light);
+}
+
+/* Background */
+.bg-animation {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+.bg-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.6), rgba(0,0,0,0.8)), url('../img/fundo.png');
+  background-size: cover;
+  background-position: center;
+}
+
+/* Main Content */
+.main-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+/* Logo */
+.logo-section {
+  margin-bottom: 2rem;
+}
+
+.logo-image {
+  max-width: 180px;
+  height: auto;
+  filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.5));
+}
+
+/* Player Wrapper */
+.player-wrapper {
+  width: 100%;
+  max-width: 500px;
+}
+
+/* Player Card */
+.player-card {
+  background: var(--dark-card);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+}
+
+/* Album Art - Left Side */
+.album-art {
+  flex-shrink: 0;
+}
+
+.album-art-inner {
+  width: 120px;
+  height: 120px;
+}
+
+.album-art-icon {
+  width: 50px;
+  height: 50px;
+}
+
+/* Right Side - All Controls */
+.player-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Track Info */
+.track-info {
+  text-align: left;
+}
+
+/* Album Art */
+.album-art {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.album-art-inner {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: var(--dark-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.album-art-icon {
+  width: 50px;
+  height: 50px;
+  color: var(--primary);
+}
+
+.album-art-ring {
+  position: absolute;
+  inset: -8px;
+  border: 2px solid transparent;
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 3s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.player-card.playing .album-art-inner {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+/* Right Side - All Controls */
+.player-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Track Info */
+.track-info {
+  text-align: left;
+}
+
+.now-playing-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+}
+
+.track-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 4px 0;
+  color: var(--light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-artist {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* Visualizer */
+.visualizer {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 32px;
+  width: 100%;
+  justify-content: center;
+}
+
+.visualizer .bar {
+  width: 4px;
+  background: var(--gradient-primary);
+  border-radius: 2px;
+  transition: height 0.1s ease;
+}
+
+.player-card.playing .visualizer .bar {
+  animation: visualizer 0.8s ease-in-out infinite;
+}
+
+.visualizer .bar:nth-child(1) { animation-delay: 0s; }
+.visualizer .bar:nth-child(2) { animation-delay: 0.1s; }
+.visualizer .bar:nth-child(3) { animation-delay: 0.2s; }
+.visualizer .bar:nth-child(4) { animation-delay: 0.3s; }
+.visualizer .bar:nth-child(5) { animation-delay: 0.4s; }
+.visualizer .bar:nth-child(6) { animation-delay: 0.5s; }
+.visualizer .bar:nth-child(7) { animation-delay: 0.6s; }
+.visualizer .bar:nth-child(8) { animation-delay: 0.7s; }
+
+@keyframes visualizer {
+  0%, 100% { height: 8px; }
+  50% { height: 28px; }
+}
+
+/* Player Controls */
+.player-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+
+/* Play Button */
+.play-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: none;
+  background: var(--gradient-primary);
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(230, 57, 70, 0.4);
+  transition: transform 0.2s;
+}
+
+.play-btn:hover {
+  transform: scale(1.05);
+}
+
+.play-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.icon-pause {
+  display: none;
+}
+
+.player-card.playing .icon-play {
+  display: none;
+}
+
+.player-card.playing .icon-pause {
+  display: block;
+}
+
+/* Volume */
+.volume-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.volume-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--text-muted);
+}
+
+.volume-slider {
+  width: 70px;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  background: var(--primary);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* Status */
+.status-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.status-dot.online {
+  background: #10b981;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+}
+
+.status-dot.connecting {
+  background: #f59e0b;
+  animation: blink 1s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.status-text {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  min-width: 80px;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .logo-image {
+    max-width: 140px;
+  }
+  
+  .player-card {
+    flex-direction: column;
+    padding: 20px;
+    gap: 16px;
+  }
+  
+  .album-art-inner {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .album-art-icon {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .player-right {
+    width: 100%;
+    text-align: center;
+  }
+  
+  .track-info {
+    text-align: center;
+  }
+  
+  .volume-slider {
+    width: 50px;
+  }
+  
+  .status-text {
+    min-width: 70px;
+    font-size: 0.75rem;
+  }
+}
