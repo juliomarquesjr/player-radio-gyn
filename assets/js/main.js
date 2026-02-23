@@ -5,6 +5,10 @@
 (function() {
   'use strict';
 
+  // Last.fm API Configuration
+  const LASTFM_API_KEY = 'd2503c29f575ba50da115544ae9353a6';
+  const LASTFM_API_URL = 'https://ws.audioscrobbler.com/2.0/';
+
   // DOM Elements
   const audio = document.getElementById('radioAudio');
   const playBtn = document.getElementById('playBtn');
@@ -14,6 +18,8 @@
   const trackTitle = document.getElementById('trackTitle');
   const trackArtist = document.getElementById('trackArtist');
   const playerCard = document.getElementById('player');
+  const albumCover = document.getElementById('albumCover');
+  const albumPlaceholder = document.getElementById('albumPlaceholder');
 
   // State
   let currentVolume = 0.8;
@@ -24,6 +30,7 @@
   let visualizerMode = 'fallback';
   let visualizerAttempted = false;
   let metadataInterval = null;
+  let lastSong = '';
 
   // Initialize
   function init() {
@@ -44,6 +51,123 @@
     
     // Start fetching metadata immediately
     fetchMetadata();
+  }
+
+  // Fetch album art from Last.fm
+  async function fetchAlbumArt(artist, track) {
+    if (!artist || !track) return;
+    
+    try {
+      const params = new URLSearchParams({
+        method: 'track.getInfo',
+        api_key: LASTFM_API_KEY,
+        artist: artist,
+        track: track,
+        format: 'json'
+      });
+      
+      const response = await fetch(`${LASTFM_API_URL}?${params}`);
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log('Last.fm response:', data);
+        
+        if (data.track && data.track.album && data.track.album.image) {
+          // Get the largest image (index 3 is usually 'extralarge')
+          const images = data.track.album.image;
+          const imageUrl = images[3]?.['#text'] || images[2]?.['#text'] || images[1]?.['#text'] || images[0]?.['#text'];
+          
+          if (imageUrl) {
+            updateAlbumCover(imageUrl);
+            return;
+          }
+        }
+      }
+      
+      // Fallback: try artist.getInfo for artist image
+      await fetchArtistImage(artist);
+      
+    } catch (e) {
+      console.warn('Last.fm API error:', e);
+      // Fallback to artist image
+      await fetchArtistImage(artist);
+    }
+  }
+
+  // Fallback: Fetch artist image from Last.fm
+  async function fetchArtistImage(artist) {
+    if (!artist) return;
+    
+    try {
+      const params = new URLSearchParams({
+        method: 'artist.getInfo',
+        api_key: LASTFM_API_KEY,
+        artist: artist,
+        format: 'json'
+      });
+      
+      const response = await fetch(`${LASTFM_API_URL}?${params}`);
+      
+      if (response.ok) {
+        const data = await response.json();
+        
+        if (data.artist && data.artist.image) {
+          const images = data.artist.image;
+          const imageUrl = images[3]?.['#text'] || images[2]?.['#text'] || images[1]?.['#text'] || images[0]?.['#text'];
+          
+          if (imageUrl) {
+            updateAlbumCover(imageUrl);
+            return;
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Last.fm artist API error:', e);
+    }
+    
+    // No image found, show placeholder
+    showPlaceholder();
+  }
+
+  // Update album cover image
+  function updateAlbumCover(imageUrl) {
+    if (!imageUrl) {
+      showPlaceholder();
+      return;
+    }
+    
+    albumCover.src = imageUrl;
+    albumCover.onload = function() {
+      albumCover.classList.add('visible');
+      albumPlaceholder.classList.add('hidden');
+    };
+    albumCover.onerror = function() {
+      showPlaceholder();
+    };
+  }
+
+  // Show placeholder
+  function showPlaceholder() {
+    albumCover.classList.remove('visible');
+    albumPlaceholder.classList.remove('hidden');
+  }
+
+  // Parse song string to extract artist and track
+  function parseSongInfo(songString) {
+    if (!songString) return { artist: null, track: null };
+    
+    // Common formats: "Artist - Track" or "Artist - Track (feat. X)"
+    const parts = songString.split(' - ');
+    
+    if (parts.length >= 2) {
+      return {
+        artist: parts[0].trim(),
+        track: parts.slice(1).join(' - ').trim()
+      };
+    }
+    
+    // If no separator found, treat whole string as track
+    return { artist: null, track: songString };
   }
 
   // Fetch metadata from API
@@ -70,6 +194,19 @@
           if (info.song) {
             trackTitle.textContent = info.song;
             console.log('Song updated:', info.song);
+            
+            // Fetch album art if song changed
+            if (info.song !== lastSong) {
+              lastSong = info.song;
+              const { artist, track } = parseSongInfo(info.song);
+              console.log('Parsed:', { artist, track });
+              
+              if (artist && track) {
+                fetchAlbumArt(artist, track);
+              } else {
+                showPlaceholder();
+              }
+            }
           }
           
           // Update radio title - e.g., "Radio GYN"
@@ -102,6 +239,18 @@
         
         if (info.song) {
           trackTitle.textContent = info.song;
+          
+          // Fetch album art if song changed
+          if (info.song !== lastSong) {
+            lastSong = info.song;
+            const { artist, track } = parseSongInfo(info.song);
+            
+            if (artist && track) {
+              fetchAlbumArt(artist, track);
+            } else {
+              showPlaceholder();
+            }
+          }
         }
         if (info.title) {
           trackArtist.textContent = info.title;

@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" type="image/png" href="assets/img/icon.png">
 </head>
 <body>
   <!-- Background -->
@@ -28,40 +29,59 @@
     <div class="player-wrapper">
       <div class="player-card" id="player">
         
-        <!-- Track Info -->
-        <div class="track-info">
-          <span class="now-playing-label">Tocando Agora</span>
-          <h2 class="track-title" id="trackTitle">Carregando...</h2>
-          <p class="track-artist" id="trackArtist">RadioGyn FM</p>
-        </div>
+        <!-- Main Content Row -->
+        <div class="player-main-row">
+          
+          <!-- Album Cover -->
+          <div class="album-cover-wrapper">
+            <img src="" alt="Album Cover" class="album-cover" id="albumCover">
+            <div class="album-cover-placeholder" id="albumPlaceholder">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+              </svg>
+            </div>
+          </div>
 
-        <!-- Visualizer -->
-        <div class="visualizer" id="visualizer">
-          <div class="spectrum">
-            <div class="spectrum-bar" data-freq="0"></div>
-            <div class="spectrum-bar" data-freq="1"></div>
-            <div class="spectrum-bar" data-freq="2"></div>
-            <div class="spectrum-bar" data-freq="3"></div>
-            <div class="spectrum-bar" data-freq="4"></div>
-            <div class="spectrum-bar" data-freq="5"></div>
-            <div class="spectrum-bar" data-freq="6"></div>
-            <div class="spectrum-bar" data-freq="7"></div>
-            <div class="spectrum-bar" data-freq="8"></div>
-            <div class="spectrum-bar" data-freq="9"></div>
-            <div class="spectrum-bar" data-freq="10"></div>
-            <div class="spectrum-bar" data-freq="11"></div>
-            <div class="spectrum-bar" data-freq="12"></div>
-            <div class="spectrum-bar" data-freq="13"></div>
-            <div class="spectrum-bar" data-freq="14"></div>
-            <div class="spectrum-bar" data-freq="15"></div>
-            <div class="spectrum-bar" data-freq="16"></div>
-            <div class="spectrum-bar" data-freq="17"></div>
-            <div class="spectrum-bar" data-freq="18"></div>
-            <div class="spectrum-bar" data-freq="19"></div>
-            <div class="spectrum-bar" data-freq="20"></div>
-            <div class="spectrum-bar" data-freq="21"></div>
-            <div class="spectrum-bar" data-freq="22"></div>
-            <div class="spectrum-bar" data-freq="23"></div>
+          <!-- Right Content -->
+          <div class="player-right-content">
+            
+            <!-- Track Info -->
+            <div class="track-info">
+              <span class="now-playing-label">Tocando Agora</span>
+              <h2 class="track-title" id="trackTitle">Carregando...</h2>
+              <p class="track-artist" id="trackArtist">RadioGyn FM</p>
+            </div>
+
+            <!-- Visualizer -->
+            <div class="visualizer" id="visualizer">
+              <div class="spectrum">
+                <div class="spectrum-bar" data-freq="0"></div>
+                <div class="spectrum-bar" data-freq="1"></div>
+                <div class="spectrum-bar" data-freq="2"></div>
+                <div class="spectrum-bar" data-freq="3"></div>
+                <div class="spectrum-bar" data-freq="4"></div>
+                <div class="spectrum-bar" data-freq="5"></div>
+                <div class="spectrum-bar" data-freq="6"></div>
+                <div class="spectrum-bar" data-freq="7"></div>
+                <div class="spectrum-bar" data-freq="8"></div>
+                <div class="spectrum-bar" data-freq="9"></div>
+                <div class="spectrum-bar" data-freq="10"></div>
+                <div class="spectrum-bar" data-freq="11"></div>
+                <div class="spectrum-bar" data-freq="12"></div>
+                <div class="spectrum-bar" data-freq="13"></div>
+                <div class="spectrum-bar" data-freq="14"></div>
+                <div class="spectrum-bar" data-freq="15"></div>
+                <div class="spectrum-bar" data-freq="16"></div>
+                <div class="spectrum-bar" data-freq="17"></div>
+                <div class="spectrum-bar" data-freq="18"></div>
+                <div class="spectrum-bar" data-freq="19"></div>
+                <div class="spectrum-bar" data-freq="20"></div>
+                <div class="spectrum-bar" data-freq="21"></div>
+                <div class="spectrum-bar" data-freq="22"></div>
+                <div class="spectrum-bar" data-freq="23"></div>
+              </div>
+            </div>
+
           </div>
         </div>
 
