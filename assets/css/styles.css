@@ -336,3 +336,21 @@ body {
     font-size: 0.8rem;
   }
 }
+
+/* Logo Below Player */
+.logo-below-section {
+  margin-top: 2rem;
+  text-align: center;
+}
+
+.logo-below-image {
+  max-width: 350px;
+  height: auto;
+  filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.5));
+}
+
+@media (max-width: 480px) {
+  .logo-below-image {
+    max-width: 280px;
+  }
+}
