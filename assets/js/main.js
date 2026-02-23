@@ -63,10 +63,17 @@
         api_key: LASTFM_API_KEY,
         artist: artist,
         track: track,
-        format: 'json'
+        format: 'json',
+        _cache: Date.now() // Cache-busting parameter
       });
       
-      const response = await fetch(`${LASTFM_API_URL}?${params}`);
+      const response = await fetch(`${LASTFM_API_URL}?${params}`, {
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache'
+        }
+      });
       
       if (response.ok) {
         const data = await response.json();
@@ -103,10 +110,17 @@
         method: 'artist.getInfo',
         api_key: LASTFM_API_KEY,
         artist: artist,
-        format: 'json'
+        format: 'json',
+        _cache: Date.now() // Cache-busting parameter
       });
       
-      const response = await fetch(`${LASTFM_API_URL}?${params}`);
+      const response = await fetch(`${LASTFM_API_URL}?${params}`, {
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache'
+        }
+      });
       
       if (response.ok) {
         const data = await response.json();
@@ -136,7 +150,12 @@
       return;
     }
     
-    albumCover.src = imageUrl;
+    // Add cache-busting parameter to image URL
+    const cacheBustedUrl = imageUrl.includes('?') 
+      ? `${imageUrl}&_cache=${Date.now()}` 
+      : `${imageUrl}?_cache=${Date.now()}`;
+    
+    albumCover.src = cacheBustedUrl;
     albumCover.onload = function() {
       albumCover.classList.add('visible');
       albumPlaceholder.classList.add('hidden');
@@ -192,13 +211,16 @@
 
   // Fetch metadata from API
   async function fetchMetadata() {
-    const apiUrl = 'https://r16.ciclano.io:2199/rpc/northshoppingsobral/streaminfo.get';
+    const apiUrl = `https://r16.ciclano.io:2199/rpc/northshoppingsobral/streaminfo.get?_cache=${Date.now()}`;
     
     try {
       const response = await fetch(apiUrl, {
         method: 'GET',
+        cache: 'no-store',
         headers: {
           'Accept': 'application/json',
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache'
         }
       });
       
