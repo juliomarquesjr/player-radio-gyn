@@ -152,6 +152,26 @@
     albumPlaceholder.classList.remove('hidden');
   }
 
+  // Update track title with marquee effect if needed
+  function updateTrackTitle(text) {
+    trackTitle.textContent = text;
+    trackTitle.classList.remove('marquee');
+    trackTitle.style.removeProperty('--scroll-distance');
+    
+    // Check if text overflows after a brief delay to allow DOM update
+    requestAnimationFrame(() => {
+      const wrapper = trackTitle.parentElement;
+      const isOverflowing = trackTitle.scrollWidth > wrapper.clientWidth;
+      
+      if (isOverflowing) {
+        // Calculate the exact scroll distance needed
+        const scrollDistance = trackTitle.scrollWidth - wrapper.clientWidth;
+        trackTitle.style.setProperty('--scroll-distance', `-${scrollDistance}px`);
+        trackTitle.classList.add('marquee');
+      }
+    });
+  }
+
   // Parse song string to extract artist and track
   function parseSongInfo(songString) {
     if (!songString) return { artist: null, track: null };
@@ -192,7 +212,7 @@
           
           // Update track title (song) - e.g., "HEART - ALONE"
           if (info.song) {
-            trackTitle.textContent = info.song;
+            updateTrackTitle(info.song);
             console.log('Song updated:', info.song);
             
             // Fetch album art if song changed
@@ -238,7 +258,7 @@
         const info = data.data[0];
         
         if (info.song) {
-          trackTitle.textContent = info.song;
+          updateTrackTitle(info.song);
           
           // Fetch album art if song changed
           if (info.song !== lastSong) {

@@ -159,6 +159,45 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  position: relative;
+}
+
+/* Marquee container for scrolling effect */
+.track-title-wrapper {
+  overflow: hidden;
+  width: 100%;
+  position: relative;
+}
+
+.track-title.marquee {
+  display: inline-block;
+  animation: marquee-pingpong 8s ease-in-out infinite;
+  text-overflow: unset;
+}
+
+@keyframes marquee-pingpong {
+  0%, 15% {
+    transform: translateX(0);
+  }
+  35%, 65% {
+    transform: translateX(var(--scroll-distance, -100px));
+  }
+  85%, 100% {
+    transform: translateX(0);
+  }
+}
+
+/* Container query support for the ping-pong effect */
+.track-title-wrapper {
+  overflow: hidden;
+  width: 100%;
+  position: relative;
+  container-type: inline-size;
+}
+
+/* Pause marquee on hover */
+.track-title.marquee:hover {
+  animation-play-state: paused;
 }
 
 .track-artist {
