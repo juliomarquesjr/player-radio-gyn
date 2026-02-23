@@ -51,27 +51,75 @@
     const apiUrl = 'https://r16.ciclano.io:2199/rpc/northshoppingsobral/streaminfo.get';
     
     try {
-      const response = await fetch(apiUrl);
+      const response = await fetch(apiUrl, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+        }
+      });
+      
       if (response.ok) {
         const data = await response.json();
+        console.log('Metadata response:', data);
         
-        if (data && data[0]) {
-          const info = data[0];
+        // Response structure: { type: "result", data: [{ title: "...", song: "..." }] }
+        if (data && data.data && Array.isArray(data.data) && data.data.length > 0) {
+          const info = data.data[0];
           
-          // Update track title (song)
+          // Update track title (song) - e.g., "HEART - ALONE"
           if (info.song) {
             trackTitle.textContent = info.song;
+            console.log('Song updated:', info.song);
           }
           
-          // Update radio title
+          // Update radio title - e.g., "Radio GYN"
           if (info.title) {
             trackArtist.textContent = info.title;
+            console.log('Title updated:', info.title);
           }
         }
+      } else {
+        console.warn('Response not OK:', response.status);
       }
     } catch (e) {
       console.warn('Metadata fetch error:', e);
+      // Try fallback method using JSONP
+      fetchMetadataJSONP();
     }
+  }
+
+  // Fallback JSONP method for CORS issues
+  function fetchMetadataJSONP() {
+    const callbackName = 'jsonpCallback_' + Date.now();
+    const apiUrl = `https://r16.ciclano.io:2199/rpc/northshoppingsobral/streaminfo.get?callback=${callbackName}`;
+    
+    window[callbackName] = function(data) {
+      console.log('JSONP response:', data);
+      
+      // Response structure: { type: "result", data: [{ title: "...", song: "..." }] }
+      if (data && data.data && Array.isArray(data.data) && data.data.length > 0) {
+        const info = data.data[0];
+        
+        if (info.song) {
+          trackTitle.textContent = info.song;
+        }
+        if (info.title) {
+          trackArtist.textContent = info.title;
+        }
+      }
+      
+      delete window[callbackName];
+      document.body.removeChild(script);
+    };
+    
+    const script = document.createElement('script');
+    script.src = apiUrl;
+    script.onerror = function() {
+      console.warn('JSONP request failed');
+      delete window[callbackName];
+      document.body.removeChild(script);
+    };
+    document.body.appendChild(script);
   }
 
   // Setup metadata polling
