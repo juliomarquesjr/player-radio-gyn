@@ -9,7 +9,7 @@ RadioGyn é um player web moderno para streaming de rádio online. O projeto con
 ### Características Principais
 
 - **Player de Streaming**: Reprodução de áudio via streaming HTTP
-- **Visualizador de Espectro**: Barras animadas que simulam análise de frequência
+- **Visualizador de Espectro Real**: Barras que reagem às frequências reais do áudio usando Web Audio API (com fallback para simulação se CORS não for suportado)
 - **Metadados em Tempo Real**: Exibição do nome da música e artista atual
 - **Capa do Álbum**: Busca automática de capas via API Last.fm
 - **Design Responsivo**: Adaptável a desktop, tablet e mobile
@@ -87,8 +87,10 @@ php -S localhost:8000
 No arquivo [`index.html`](index.html:91), modifique o atributo `src` do elemento `<audio>`:
 
 ```html
-<audio id="radioAudio" preload="none" src="SUA_URL_AQUI"></audio>
+<audio id="radioAudio" preload="none" crossorigin="anonymous" src="SUA_URL_AQUI"></audio>
 ```
+
+> **Nota**: O atributo `crossorigin="anonymous"` é necessário para que o visualizador de espectro possa analisar as frequências reais do áudio via Web Audio API. Se o servidor de streaming não suportar CORS, o visualizador usará automaticamente o modo de simulação.
 
 ### Alterar API de Metadados
 
@@ -150,7 +152,7 @@ O projeto utiliza media queries para adaptação:
 - **CSS3**: Estilos modernos com variáveis, flexbox, gradientes
 - **JavaScript ES6+**: Lógica do player, APIs, async/await
 - **Last.fm API**: Busca de capas de álbum
-- **Web Audio API**: Visualização de áudio (simulada)
+- **Web Audio API**: Análise de frequência de áudio em tempo real para o visualizador
 
 ---
 

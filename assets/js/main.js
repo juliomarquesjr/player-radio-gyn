@@ -31,6 +31,7 @@
   let visualizerAttempted = false;
   let metadataInterval = null;
   let lastSong = '';
+  let previousBarHeights = []; // For smoothing
 
   // Initialize
   function init() {
@@ -349,7 +350,123 @@
 
   // Visualizer Functions
   function startVisualizer() {
-    startFallbackVisualizer();
+    // Try to initialize real audio visualizer first
+    initRealVisualizer().then(success => {
+      if (success) {
+        console.log('Using real audio visualizer');
+        visualizerMode = 'real';
+        drawRealVisualizer();
+      } else {
+        console.log('Using fallback visualizer (CORS not supported or Web Audio unavailable)');
+        visualizerMode = 'fallback';
+        startFallbackVisualizer();
+      }
+    });
+  }
+
+  // Initialize Web Audio API for real audio analysis
+  async function initRealVisualizer() {
+    // Don't try again if already attempted
+    if (visualizerAttempted) {
+      return visualizerMode === 'real';
+    }
+    visualizerAttempted = true;
+
+    try {
+      // Create AudioContext
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        console.warn('Web Audio API not supported');
+        return false;
+      }
+
+      audioContext = new AudioContextClass();
+
+      // Create MediaElementSource from audio element
+      sourceNode = audioContext.createMediaElementSource(audio);
+
+      // Create AnalyserNode
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 64; // 32 frequency bins
+      analyser.smoothingTimeConstant = 0.75; // Smooth transitions
+      analyser.minDecibels = -90;
+      analyser.maxDecibels = -10;
+
+      // Connect: source -> analyser -> destination (speakers)
+      sourceNode.connect(analyser);
+      analyser.connect(audioContext.destination);
+
+      // Initialize smoothing array
+      const spectrumBars = document.querySelectorAll('.spectrum-bar');
+      previousBarHeights = Array.from({ length: spectrumBars.length }, () => 4);
+
+      return true;
+    } catch (e) {
+      console.warn('Failed to initialize real audio visualizer:', e.message);
+      
+      // Clean up on failure
+      if (audioContext) {
+        audioContext.close().catch(() => {});
+        audioContext = null;
+      }
+      analyser = null;
+      sourceNode = null;
+      
+      return false;
+    }
+  }
+
+  // Draw visualizer based on real audio frequency data
+  function drawRealVisualizer() {
+    if (!analyser || visualizerMode !== 'real') {
+      return;
+    }
+
+    const spectrumBars = document.querySelectorAll('.spectrum-bar');
+    const bufferLength = analyser.frequencyBinCount; // 32 bins
+    const dataArray = new Uint8Array(bufferLength);
+
+    function draw() {
+      if (visualizerMode !== 'real') return;
+      
+      animationId = requestAnimationFrame(draw);
+      
+      // Get frequency data
+      analyser.getByteFrequencyData(dataArray);
+      
+      spectrumBars.forEach((bar, index) => {
+        // Map bar index to frequency bin (24 bars to 32 bins)
+        const freqIndex = Math.floor(index * bufferLength / spectrumBars.length);
+        const value = dataArray[freqIndex];
+        
+        // Convert to height (0-54px range)
+        // Apply logarithmic scaling for better visual representation
+        const normalizedValue = value / 255;
+        const scaledValue = Math.pow(normalizedValue, 0.8); // Slight boost for lower values
+        const targetHeight = Math.max(4, scaledValue * 54);
+        
+        // Apply smoothing for natural movement
+        const previousHeight = previousBarHeights[index];
+        const smoothedHeight = previousHeight * 0.5 + targetHeight * 0.5;
+        previousBarHeights[index] = smoothedHeight;
+        
+        bar.style.height = smoothedHeight + 'px';
+        
+        // Update visual states
+        if (smoothedHeight > 20) {
+          bar.classList.add('active');
+        } else {
+          bar.classList.remove('active');
+        }
+        
+        if (smoothedHeight > 45) {
+          bar.classList.add('peak');
+          setTimeout(() => bar.classList.remove('peak'), 100);
+        }
+      });
+    }
+    
+    draw();
   }
 
   function startFallbackVisualizer() {
@@ -391,6 +508,9 @@
       cancelAnimationFrame(animationId);
       animationId = null;
     }
+    
+    // Reset smoothing array
+    previousBarHeights = [];
     
     document.querySelectorAll('.spectrum-bar').forEach(bar => {
       bar.classList.remove('active', 'peak');

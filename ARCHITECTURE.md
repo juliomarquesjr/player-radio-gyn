@@ -137,6 +137,7 @@ styles.css
   let visualizerAttempted = false;
   let metadataInterval = null;
   let lastSong = '';
+  let previousBarHeights = []; // Para suavização do visualizador
   
   // SEÇÃO 4: Funções de Inicialização
   function init() { ... }
@@ -160,8 +161,10 @@ styles.css
   function handleVolumeChange(e) { ... }
   
   // SEÇÃO 8: Funções do Visualizador
-  function startVisualizer() { ... }
-  function startFallbackVisualizer() { ... }
+  function startVisualizer() { ... }          // Inicializa visualizador (real ou fallback)
+  async function initRealVisualizer() { ... } // Configura Web Audio API
+  function drawRealVisualizer() { ... }       // Analisa frequências e atualiza barras
+  function startFallbackVisualizer() { ... }  // Visualizador simulado (fallback)
   function stopVisualizer() { ... }
   
   // SEÇÃO 9: Event Handlers
@@ -489,6 +492,8 @@ TABLET/MOBILE (≤ 600px):
 | Cenário | Ação | Resultado Esperado |
 |---------|------|-------------------|
 | Play inicial | Clicar no botão play | Áudio inicia, visualizador anima |
+| Visualizador Real | Servidor com CORS | Barras reagem às frequências do áudio |
+| Visualizador Fallback | Servidor sem CORS | Barras simulam movimento |
 | Pause | Clicar no botão pause | Áudio para, visualizador para |
 | Volume | Arrastar slider | Volume muda proporcionalmente |
 | Música longa | Título > container | Efeito marquee ativa |
@@ -513,6 +518,90 @@ TABLET/MOBILE (≤ 600px):
 |-----|-----|------------|
 | Last.fm | Capas de álbum | 5 req/s |
 | Metadata API | Info da música | Desconhecido |
+| Web Audio API | Análise de frequência | N/A (local) |
+
+---
+
+## 🎵 Sistema de Visualização de Áudio
+
+### Arquitetura do Visualizador
+
+O sistema de visualização utiliza uma abordagem híbrida que prioriza análise real de áudio:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    SISTEMA DE VISUALIZAÇÃO                       │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ┌──────────────────────────────────────────────────────────┐   │
+│  │                  startVisualizer()                        │   │
+│  │                    (Ponto de Entrada)                     │   │
+│  └──────────────────────────────────────────────────────────┘   │
+│                              │                                   │
+│                              ▼                                   │
+│  ┌──────────────────────────────────────────────────────────┐   │
+│  │               initRealVisualizer()                        │   │
+│  │         Tenta inicializar Web Audio API                   │   │
+│  └──────────────────────────────────────────────────────────┘   │
+│                              │                                   │
+│              ┌───────────────┴───────────────┐                  │
+│              │                               │                   │
+│              ▼                               ▼                   │
+│  ┌────────────────────┐         ┌────────────────────┐         │
+│  │  CORS Suportado    │         │  CORS Bloqueado    │         │
+│  │  (Sucesso)         │         │  (Falha)           │         │
+│  └────────────────────┘         └────────────────────┘         │
+│              │                               │                   │
+│              ▼                               ▼                   │
+│  ┌────────────────────┐         ┌────────────────────┐         │
+│  │ drawRealVisualizer │         │startFallbackVisual │         │
+│  │   (Tempo Real)     │         │    (Simulado)      │         │
+│  └────────────────────┘         └────────────────────┘         │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Web Audio API Pipeline
+
+Quando o CORS é suportado pelo servidor de streaming:
+
+```
+<audio> ──► MediaElementSource ──► AnalyserNode ──► Speakers
+                    │
+                    ▼
+            Frequency Data Array
+            (Uint8Array[32])
+                    │
+                    ▼
+            Mapeamento para
+            24 barras CSS
+```
+
+### Configuração do AnalyserNode
+
+```javascript
+analyser.fftSize = 64;                    // 32 bins de frequência
+analyser.smoothingTimeConstant = 0.75;    // Suavização (0-1)
+analyser.minDecibels = -90;               // Limite mínimo
+analyser.maxDecibels = -10;               // Limite máximo
+```
+
+### Requisitos de CORS
+
+Para análise de áudio real, o servidor de streaming deve:
+
+1. Retornar header `Access-Control-Allow-Origin: *` (ou domínio específico)
+2. O elemento `<audio>` deve ter `crossorigin="anonymous"`
+
+**Exemplo de configuração correta:**
+```html
+<audio crossorigin="anonymous" src="https://stream-server/audio">
+```
+
+**Se CORS não for suportado:**
+- O sistema detecta automaticamente a falha
+- Fallback para visualização simulada é ativado
+- Mensagem no console: `"Using fallback visualizer (CORS not supported)"`
 
 ---
 
