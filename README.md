@@ -33,7 +33,17 @@ RadioGyn/
 │   │   └── styles.css      # Estilos do projeto
 │   │
 │   ├── js/
-│   │   └── main.js         # Lógica JavaScript do player
+│   │   ├── main.js         # Entry point - orquestra os módulos
+│   │   ├── modules/
+│   │   │   ├── config.js           # Configurações centralizadas
+│   │   │   ├── dom-elements.js     # Referências DOM
+│   │   │   ├── lastfm-service.js   # API Last.fm
+│   │   │   ├── metadata-service.js # Metadados do stream
+│   │   │   ├── audio-player.js     # Player de áudio
+│   │   │   ├── visualizer.js       # Visualizador de áudio
+│   │   │   └── ui-controller.js    # Atualizações de UI
+│   │   └── utils/
+│   │       └── helpers.js          # Funções utilitárias
 │   │
 │   └── img/
 │       ├── logo.png        # Logo principal
@@ -41,11 +51,8 @@ RadioGyn/
 │       ├── fundo.png       # Imagem de fundo
 │       └── logoabaixo.png  # Logo secundária
 │
-└── arquivos_base/
-    ├── RADIO GYN LOGO.png
-    ├── FUNDO SITE RADIO GYN.png
-    ├── DE GOIANIA PARA O MUNDO!.png
-    └── resultado.jpeg
+└── plans/
+    └── refactor-mainjs-modular-plan.md  # Plano de refatoração
 ```
 
 ---
@@ -94,18 +101,24 @@ No arquivo [`index.html`](index.html:91), modifique o atributo `src` do elemento
 
 ### Alterar API de Metadados
 
-No arquivo [`main.js`](assets/js/main.js:214), modifique a URL da API:
+No arquivo [`config.js`](assets/js/modules/config.js:1), modifique a URL na seção `stream`:
 
 ```javascript
-const apiUrl = `SUA_API_URL?_cache=${Date.now()}`;
+stream: {
+  metadataUrl: 'SUA_API_URL',
+  metadataPollingInterval: 10000
+}
 ```
 
 ### Alterar API Key do Last.fm
 
-No arquivo [`main.js`](assets/js/main.js:9), modifique a constante:
+No arquivo [`config.js`](assets/js/modules/config.js:1), modifique na seção `lastfm`:
 
 ```javascript
-const LASTFM_API_KEY = 'SUA_API_KEY';
+lastfm: {
+  apiKey: 'SUA_API_KEY',
+  apiUrl: 'https://ws.audioscrobbler.com/2.0/'
+}
 ```
 
 ---
@@ -151,6 +164,7 @@ O projeto utiliza media queries para adaptação:
 - **HTML5**: Estrutura semântica
 - **CSS3**: Estilos modernos com variáveis, flexbox, gradientes
 - **JavaScript ES6+**: Lógica do player, APIs, async/await
+- **ES Modules**: Arquitetura modular com separação de responsabilidades
 - **Last.fm API**: Busca de capas de álbum
 - **Web Audio API**: Análise de frequência de áudio em tempo real para o visualizador
 

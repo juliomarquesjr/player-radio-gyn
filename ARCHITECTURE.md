@@ -112,72 +112,109 @@ styles.css
 
 ### 2. Camada de Lógica (JavaScript)
 
-#### Módulo Principal (main.js)
+#### Arquitetura Modular (ES Modules)
 
+O JavaScript foi refatorado para seguir o princípio de **Responsabilidade Única (SRP)**, utilizando **ES Modules** para separação de concerns.
+
+```
+assets/js/
+├── main.js                    # Entry point - orquestra os módulos
+├── modules/
+│   ├── config.js              # Configurações centralizadas
+│   ├── dom-elements.js        # Referências DOM
+│   ├── lastfm-service.js      # API Last.fm
+│   ├── metadata-service.js    # Metadados do stream
+│   ├── audio-player.js        # Player de áudio
+│   ├── visualizer.js          # Visualizador de áudio
+│   └── ui-controller.js       # Atualizações de UI
+└── utils/
+    └── helpers.js             # Funções utilitárias
+```
+
+#### Módulos Detalhados
+
+##### `config.js` - Configurações Centralizadas
 ```javascript
-(function() {
-  'use strict';
-  
-  // SEÇÃO 1: Configurações
-  const LASTFM_API_KEY = '...';
-  const LASTFM_API_URL = '...';
-  
-  // SEÇÃO 2: Referências DOM
-  const audio = document.getElementById('radioAudio');
-  const playBtn = document.getElementById('playBtn');
+export const CONFIG = {
+  lastfm: { apiKey: '...', apiUrl: '...' },
+  stream: { metadataUrl: '...', metadataPollingInterval: 10000 },
+  audio: { defaultVolume: 0.8 },
+  visualizer: { fftSize: 64, smoothingTimeConstant: 0.75 }
+};
+```
+
+##### `dom-elements.js` - Referências DOM
+```javascript
+export const DOM = {
+  audio: document.getElementById('radioAudio'),
+  playBtn: document.getElementById('playBtn'),
   // ... outras referências
-  
-  // SEÇÃO 3: Estado da Aplicação
-  let currentVolume = 0.8;
-  let audioContext = null;
-  let analyser = null;
-  let sourceNode = null;
-  let animationId = null;
-  let visualizerMode = 'fallback';
-  let visualizerAttempted = false;
-  let metadataInterval = null;
-  let lastSong = '';
-  let previousBarHeights = []; // Para suavização do visualizador
-  
-  // SEÇÃO 4: Funções de Inicialização
-  function init() { ... }
-  
-  // SEÇÃO 5: Funções de API
-  async function fetchAlbumArt(artist, track) { ... }
-  async function fetchArtistImage(artist) { ... }
-  async function fetchMetadata() { ... }
-  function fetchMetadataJSONP() { ... }
-  
-  // SEÇÃO 6: Funções de UI
-  function updateAlbumCover(imageUrl) { ... }
-  function showPlaceholder() { ... }
-  function updateTrackTitle(text) { ... }
-  function updateStatus(status, text) { ... }
-  function parseSongInfo(songString) { ... }
-  
-  // SEÇÃO 7: Funções do Player
-  function togglePlay() { ... }
-  function handlePlayError(error) { ... }
-  function handleVolumeChange(e) { ... }
-  
-  // SEÇÃO 8: Funções do Visualizador
-  function startVisualizer() { ... }          // Inicializa visualizador (real ou fallback)
-  async function initRealVisualizer() { ... } // Configura Web Audio API
-  function drawRealVisualizer() { ... }       // Analisa frequências e atualiza barras
-  function startFallbackVisualizer() { ... }  // Visualizador simulado (fallback)
-  function stopVisualizer() { ... }
-  
-  // SEÇÃO 9: Event Handlers
-  function onPlaying() { ... }
-  function onPause() { ... }
-  function onWaiting() { ... }
-  function onCanPlay() { ... }
-  function onError() { ... }
-  function onStalled() { ... }
-  
-  // SEÇÃO 10: Inicialização
-  init();
-})();
+  getSpectrumBars() { return document.querySelectorAll('.spectrum-bar'); }
+};
+```
+
+##### `lastfm-service.js` - API Last.fm
+```javascript
+export const LastFmService = {
+  async fetchAlbumArt(artist, track) { ... },
+  async fetchArtistImage(artist) { ... }
+};
+```
+
+##### `metadata-service.js` - Metadados do Stream
+```javascript
+export const MetadataService = {
+  async fetchMetadata() { ... },
+  startPolling(callback) { ... },
+  stopPolling() { ... }
+};
+```
+
+##### `audio-player.js` - Player de Áudio
+```javascript
+export const AudioPlayer = {
+  init(callbacks) { ... },
+  togglePlay() { ... },
+  setVolume(value) { ... },
+  isPlaying() { ... }
+};
+```
+
+##### `visualizer.js` - Visualizador de Áudio
+```javascript
+export const Visualizer = {
+  start() { ... },
+  stop() { ... },
+  getMode() { ... }
+};
+```
+
+##### `ui-controller.js` - Controlador de UI
+```javascript
+export const UIController = {
+  updateAlbumCover(imageUrl) { ... },
+  showPlaceholder() { ... },
+  updateTrackTitle(text) { ... },
+  updateStatus(status, text) { ... }
+};
+```
+
+##### `main.js` - Entry Point
+```javascript
+import { AudioPlayer } from './modules/audio-player.js';
+import { Visualizer } from './modules/visualizer.js';
+// ... outros imports
+
+function init() {
+  AudioPlayer.init({
+    onPlaying: handlePlaying,
+    onPause: handlePause,
+    // ... outros callbacks
+  });
+  MetadataService.startPolling(handleMetadataUpdate);
+}
+
+init();
 ```
 
 ---

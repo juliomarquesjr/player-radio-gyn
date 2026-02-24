@@ -66,11 +66,11 @@ RadioGyn é uma aplicação web de player de rádio online. É um projeto **fron
 |------------|-----|---------------|
 | **HTML5** | Estrutura | Semântico |
 | **CSS3** | Estilos | Variáveis CSS, Flexbox, animações |
-| **JavaScript** | Lógica | ES6+ (IIFE pattern) |
+| **JavaScript** | Lógica | ES6+ com ES Modules |
 | Last.fm API | Capas de álbum | REST |
 | Streaming API | Metadados | JSON/JSONP |
 
-> **Nota**: Este projeto utiliza apenas HTML5, CSS3 e JavaScript puro (vanilla). Não são utilizados frameworks ou bibliotecas front-end (React, Vue, jQuery, etc.).
+> **Nota**: Este projeto utiliza apenas HTML5, CSS3 e JavaScript puro (vanilla). Não são utilizados frameworks ou bibliotecas front-end (React, Vue, jQuery, etc.). O código JavaScript segue arquitetura modular com ES Modules.
 
 ---
 
@@ -80,18 +80,30 @@ RadioGyn é uma aplicação web de player de rádio online. É um projeto **fron
 
 ```
 RadioGyn/
-├── index.html          # Entry point único
+├── index.html              # Entry point único
 ├── assets/
-│   ├── css/styles.css  # Todos os estilos
-│   ├── js/main.js      # Toda a lógica JavaScript
-│   └── img/            # Recursos visuais
-└── arquivos_base/      # Arquivos originais (não usados em produção)
+│   ├── css/styles.css      # Todos os estilos
+│   ├── js/
+│   │   ├── main.js         # Entry point - orquestra os módulos
+│   │   ├── modules/
+│   │   │   ├── config.js           # Configurações centralizadas
+│   │   │   ├── dom-elements.js     # Referências DOM
+│   │   │   ├── lastfm-service.js   # API Last.fm
+│   │   │   ├── metadata-service.js # Metadados do stream
+│   │   │   ├── audio-player.js     # Player de áudio
+│   │   │   ├── visualizer.js       # Visualizador de áudio
+│   │   │   └── ui-controller.js    # Atualizações de UI
+│   │   └── utils/
+│   │       └── helpers.js          # Funções utilitárias
+│   └── img/                # Recursos visuais
+└── plans/                  # Planos de desenvolvimento
 ```
 
 ### Padrão de Organização
 
 - **Single Page Application (SPA)**: Apenas uma página HTML
-- **Separação de Responsabilidades**: HTML/CSS/JS em arquivos separados
+- **Arquitetura Modular**: JavaScript separado em módulos ES6
+- **Responsabilidade Única (SRP)**: Cada módulo com uma única responsabilidade
 - **Assets Organizados**: Recursos agrupados por tipo (css, js, img)
 
 ---
@@ -213,67 +225,80 @@ RadioGyn/
 
 ---
 
-## ⚙️ Análise Detalhada: main.js
+## ⚙️ Análise Detalhada: JavaScript Modular
 
-### Estrutura do Código
+### Arquitetura de Módulos
 
-```javascript
-(function() {
-  'use strict';
-  
-  // 1. Configurações
-  const LASTFM_API_KEY = '...';
-  const LASTFM_API_URL = '...';
-  
-  // 2. Referências DOM
-  const audio = document.getElementById('radioAudio');
-  // ... outras referências
-  
-  // 3. Estado
-  let currentVolume = 0.8;
-  let audioContext = null;
-  // ... outras variáveis
-  
-  // 4. Funções de inicialização
-  function init() { ... }
-  
-  // 5. Funções de API
-  async function fetchAlbumArt() { ... }
-  async function fetchMetadata() { ... }
-  
-  // 6. Funções de UI
-  function updateTrackTitle() { ... }
-  function updateStatus() { ... }
-  
-  // 7. Funções do visualizador
-  function startVisualizer() { ... }
-  function stopVisualizer() { ... }
-  
-  // 8. Event handlers
-  function onPlaying() { ... }
-  function onPause() { ... }
-  // ... outros handlers
-  
-  // 9. Inicialização
-  init();
-})();
+O código JavaScript foi refatorado para seguir o princípio de **Responsabilidade Única (SRP)**, utilizando **ES Modules**:
+
+```
+assets/js/
+├── main.js                    # Entry point - orquestra os módulos
+├── modules/
+│   ├── config.js              # Configurações centralizadas
+│   ├── dom-elements.js        # Referências DOM
+│   ├── lastfm-service.js      # API Last.fm
+│   ├── metadata-service.js    # Metadados do stream
+│   ├── audio-player.js        # Player de áudio
+│   ├── visualizer.js          # Visualizador de áudio
+│   └── ui-controller.js       # Atualizações de UI
+└── utils/
+    └── helpers.js             # Funções utilitárias
 ```
 
-### Padrão IIFE
+### Módulos e Responsabilidades
 
-O código usa o padrão **Immediately Invoked Function Expression (IIFE)**:
+| Módulo | Responsabilidade | Principais Exportações |
+|--------|------------------|----------------------|
+| `config.js` | Configurações | `CONFIG` |
+| `dom-elements.js` | Referências DOM | `DOM`, `validateDOMElements()` |
+| `lastfm-service.js` | API Last.fm | `LastFmService` |
+| `metadata-service.js` | Metadados | `MetadataService` |
+| `audio-player.js` | Player | `AudioPlayer` |
+| `visualizer.js` | Visualizador | `Visualizer` |
+| `ui-controller.js` | UI | `UIController` |
+| `helpers.js` | Utilitários | `parseSongInfo()`, `addCacheBuster()` |
+
+### Entry Point (main.js)
 
 ```javascript
-(function() {
-  'use strict';
-  // Todo o código aqui
-})();
+import { AudioPlayer } from './modules/audio-player.js';
+import { Visualizer } from './modules/visualizer.js';
+import { MetadataService } from './modules/metadata-service.js';
+import { LastFmService } from './modules/lastfm-service.js';
+import { UIController } from './modules/ui-controller.js';
+
+function init() {
+  AudioPlayer.init({
+    onPlaying: handlePlaying,
+    onPause: handlePause,
+    // ... outros callbacks
+  });
+  MetadataService.startPolling(handleMetadataUpdate);
+}
+
+init();
+```
+
+### Padrão ES Modules
+
+O código usa **ES Modules** para importação/exportação:
+
+```javascript
+// Exportação nomeada
+export const CONFIG = { ... };
+export function validateDOMElements() { ... }
+
+// Importação nomeada
+import { CONFIG } from './config.js';
+import { DOM } from './dom-elements.js';
 ```
 
 **Benefícios:**
-- Evita poluição do escopo global
-- Encapsulamento de variáveis
-- Execução imediata
+- Separação clara de responsabilidades
+- Módulos independentes e testáveis
+- Dependências explícitas via import
+- Melhor manutenibilidade
 
 ### Fluxo de Dados
 
