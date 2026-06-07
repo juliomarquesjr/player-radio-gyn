@@ -1,0 +1,13 @@
+.git
+.cursor
+.vscode
+.env
+.env.*
+*.log
+*.tmp
+.deployignore
+plans/
+AI_AGENT_GUIDE.md
+ARCHITECTURE.md
+README.md
+API.md
