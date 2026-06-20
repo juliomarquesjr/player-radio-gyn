@@ -12,7 +12,7 @@ export const CONFIG = {
 
   // Stream Metadata Configuration
   stream: {
-    metadataUrl: 'https://r16.ciclano.io:2199/rpc/northshoppingsobral/streaminfo.get',
+    metadataUrl: 'https://r16.ciclano.io/rpc/northshoppingsobral/streaminfo.get',
     metadataPollingInterval: 10000 // 10 seconds
   },
 

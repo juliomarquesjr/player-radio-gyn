@@ -28,15 +28,7 @@ export const MetadataService = {
     const apiUrl = `${CONFIG.stream.metadataUrl}?_cache=${getCacheBuster()}`;
 
     try {
-      const response = await fetch(apiUrl, {
-        method: 'GET',
-        cache: 'no-store',
-        headers: {
-          'Accept': 'application/json',
-          'Cache-Control': 'no-cache, no-store, must-revalidate',
-          'Pragma': 'no-cache'
-        }
-      });
+      const response = await fetch(apiUrl);
 
       if (response.ok) {
         const data = await response.json();
@@ -66,8 +58,17 @@ export const MetadataService = {
     return new Promise((resolve) => {
       const callbackName = 'jsonpCallback_' + Date.now();
       const apiUrl = `${CONFIG.stream.metadataUrl}?callback=${callbackName}`;
+      let settled = false;
+
+      const cleanup = () => {
+        delete window[callbackName];
+        if (script.parentNode) {
+          document.body.removeChild(script);
+        }
+      };
 
       window[callbackName] = (data) => {
+        settled = true;
         console.log('JSONP response:', data);
 
         // Response structure: { type: "result", data: [{ title: "...", song: "..." }] }
@@ -77,19 +78,26 @@ export const MetadataService = {
           resolve(null);
         }
 
-        delete window[callbackName];
-        document.body.removeChild(script);
+        cleanup();
       };
 
       const script = document.createElement('script');
       script.src = apiUrl;
       script.onerror = () => {
+        settled = true;
         console.warn('JSONP request failed');
-        delete window[callbackName];
-        document.body.removeChild(script);
+        cleanup();
         resolve(null);
       };
       document.body.appendChild(script);
+
+      setTimeout(() => {
+        if (!settled) {
+          console.warn('JSONP request timed out');
+          cleanup();
+          resolve(null);
+        }
+      }, 5000);
     });
   },
 
