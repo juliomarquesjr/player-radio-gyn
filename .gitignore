@@ -1,0 +1,10 @@
+# Credenciais de deploy — nunca versionar
+.env
+.env.*
+
+# Logs e temporários
+*.log
+*.tmp
+
+# Artefatos de teste
+.playwright-mcp/

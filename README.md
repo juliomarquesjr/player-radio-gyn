@@ -37,7 +37,9 @@ RadioGyn/
 │   │   ├── modules/
 │   │   │   ├── config.js           # Configurações centralizadas
 │   │   │   ├── dom-elements.js     # Referências DOM
-│   │   │   ├── lastfm-service.js   # API Last.fm
+│   │   │   ├── artwork-service.js  # Orquestra as fontes de capa
+│   │   │   ├── lastfm-service.js   # API Last.fm (fonte de capa)
+│   │   │   ├── itunes-service.js   # API iTunes (fonte de capa alternativa)
 │   │   │   ├── metadata-service.js # Metadados do stream
 │   │   │   ├── audio-player.js     # Player de áudio
 │   │   │   ├── visualizer.js       # Visualizador de áudio
@@ -45,11 +47,13 @@ RadioGyn/
 │   │   └── utils/
 │   │       └── helpers.js          # Funções utilitárias
 │   │
-│   └── img/
-│       ├── logo.png        # Logo principal
-│       ├── icon.png        # Favicon
-│       ├── fundo.png       # Imagem de fundo
-│       └── logoabaixo.png  # Logo secundária
+│   └── img/                    # Imagens otimizadas (WebP + fallback)
+│       ├── logo.webp/.png      # Logo principal
+│       ├── icon.png            # Favicon
+│       ├── fundo.webp/.jpg     # Fundo desktop (1920px)
+│       ├── fundo-1280.webp/.jpg # Fundo mobile/tablet (1280px)
+│       ├── logoabaixo.webp/.png # Logo secundária
+│       └── src/                # Originais em alta resolução (fora do deploy)
 │
 └── plans/
     └── refactor-mainjs-modular-plan.md  # Plano de refatoração

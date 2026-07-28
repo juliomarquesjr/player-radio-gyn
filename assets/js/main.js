@@ -7,7 +7,7 @@ import { validateDOMElements } from './modules/dom-elements.js';
 import { AudioPlayer } from './modules/audio-player.js';
 import { Visualizer } from './modules/visualizer.js';
 import { MetadataService } from './modules/metadata-service.js';
-import { LastFmService } from './modules/lastfm-service.js';
+import { ArtworkService } from './modules/artwork-service.js';
 import { UIController } from './modules/ui-controller.js';
 import { parseSongInfo } from './utils/helpers.js';
 
@@ -96,15 +96,22 @@ async function handleMetadataUpdate(metadata) {
   // Update track title (song) - e.g., "HEART - ALONE"
   if (metadata.song) {
     UIController.updateTrackTitle(metadata.song);
-    console.log('Song updated:', metadata.song);
 
     // Fetch album art if song changed
     if (metadata.songChanged) {
-      const { artist, track } = parseSongInfo(metadata.song);
-      console.log('Parsed:', { artist, track });
+      const parsed = parseSongInfo(metadata.song);
 
-      if (artist && track) {
-        const imageUrl = await LastFmService.fetchAlbumArt(artist, track);
+      // O stream, quando informa artista/faixa separados, é mais confiável
+      // que o parse do texto livre
+      const artist = metadata.track?.artist || parsed.artist;
+      const track = metadata.track?.title || parsed.track;
+
+      if (artist || track) {
+        const imageUrl = await ArtworkService.resolve({
+          artist,
+          track,
+          streamImageUrl: metadata.track?.imageurl
+        });
         UIController.updateAlbumCover(imageUrl);
       } else {
         UIController.showPlaceholder();

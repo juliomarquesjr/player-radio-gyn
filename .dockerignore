@@ -6,6 +6,8 @@
 *.log
 *.tmp
 .deployignore
+assets/img/src/
+.playwright-mcp/
 plans/
 AI_AGENT_GUIDE.md
 ARCHITECTURE.md

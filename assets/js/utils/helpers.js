@@ -28,6 +28,50 @@ export function parseSongInfo(songString) {
 }
 
 /**
+ * Sufixos que as automações de rádio anexam ao nome da faixa e que
+ * impedem o match nas APIs de capa (ex.: "ALONE (AO VIVO)").
+ */
+const TRACK_NOISE_PATTERNS = [
+  /\s*[\(\[][^\)\]]*\b(ao vivo|live|acustico|acústico|remaster(ed)?|remix|vers[aã]o|clipe|v[ií]deo|oficial|official|audio|áudio|lyric[s]?|cover|radio edit|extended|bonus)\b[^\)\]]*[\)\]]/gi,
+  /\s*[\(\[][^\)\]]*\b(feat\.?|ft\.?|part\.?|participa[cç][aã]o|com)\b[^\)\]]*[\)\]]/gi,
+  /\s*-\s*(ao vivo|live|remaster(ed)?( \d{4})?|radio edit|single version).*$/i,
+  /\s*\b(feat\.?|ft\.?|part\.?)\s+.*$/i
+];
+
+/**
+ * Remove ruído do nome de uma faixa para melhorar o match nas APIs de capa
+ * @param {string} track - Nome bruto da faixa
+ * @returns {string} Nome limpo
+ */
+export function cleanTrackName(track) {
+  if (!track) return '';
+
+  let cleaned = track;
+  TRACK_NOISE_PATTERNS.forEach(pattern => {
+    cleaned = cleaned.replace(pattern, '');
+  });
+
+  return cleaned.replace(/\s{2,}/g, ' ').trim() || track.trim();
+}
+
+/**
+ * Remove ruído do nome do artista (participações, separadores múltiplos)
+ * @param {string} artist - Nome bruto do artista
+ * @returns {string} Nome limpo
+ */
+export function cleanArtistName(artist) {
+  if (!artist) return '';
+
+  const cleaned = artist
+    .replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '')
+    .replace(/\s*\b(feat\.?|ft\.?|part\.?)\s+.*$/i, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
+  return cleaned || artist.trim();
+}
+
+/**
  * Add cache-busting parameter to URL
  * @param {string} url - Original URL
  * @returns {string} URL with cache-busting parameter

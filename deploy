@@ -1,0 +1,192 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$PROJECT_ROOT"
+
+ENV_FILE=".env.local"
+TMP_DIR_NAME=".deploy-tmp"
+TMP_DIR="$PROJECT_ROOT/$TMP_DIR_NAME"
+DEPLOY_IGNORE_FILE="$PROJECT_ROOT/.deployignore"
+
+usage() {
+  cat <<EOF
+Uso: ./deploy [opções]
+
+Realiza o deploy via FTP usando @dsabre/deploy-ftp.
+
+Opções:
+  --env <arquivo>   Usa um arquivo de variáveis diferente (padrão: .env.local)
+  -h, --help        Mostra esta ajuda
+
+Exemplos:
+  ./deploy
+  ./deploy --env .env.prod
+
+Observação:
+  - Configure as variáveis DSDEPLOY_FTP_* no arquivo de ambiente escolhido.
+  - É necessário ter Node.js/npx instalados para usar este comando.
+EOF
+}
+
+trim() {
+  local s="$1"
+  # remove leading/trailing spaces e quebras de linha
+  s="${s#"${s%%[![:space:]]*}"}"
+  s="${s%"${s##*[![:space:]]}"}"
+  printf '%s' "$s"
+}
+
+load_ignore_patterns() {
+  ignore_patterns=()
+  if [[ -f "$DEPLOY_IGNORE_FILE" ]]; then
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      line="$(trim "$line")"
+      [[ -z "$line" ]] && continue
+      [[ "$line" == \#* ]] && continue
+      ignore_patterns+=("$line")
+    done < "$DEPLOY_IGNORE_FILE"
+  fi
+}
+
+is_ignored() {
+  local rel="$1"
+  for pat in "${ignore_patterns[@]:-}"; do
+    # padrão de diretório (termina com /): ignora tudo dentro
+    if [[ "$pat" == */ ]]; then
+      local dir_pat="${pat%/}"
+      if [[ "$rel" == "$dir_pat" ]] || [[ "$rel" == "$dir_pat/"* ]]; then
+        return 0
+      fi
+    else
+      if [[ "$rel" == $pat ]]; then
+        return 0
+      fi
+    fi
+  done
+  return 1
+}
+
+cleanup_tmp_dir() {
+  if [[ -n "${TMP_DIR:-}" && -d "$TMP_DIR" ]]; then
+    rm -rf "$TMP_DIR"
+  fi
+}
+
+if [[ $# -gt 0 ]]; then
+  case "$1" in
+    --env)
+      if [[ $# -lt 2 ]]; then
+        echo "Erro: é preciso informar o arquivo após --env." >&2
+        exit 1
+      fi
+      ENV_FILE="$2"
+      shift 2
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "Opção desconhecida: $1" >&2
+      usage
+      exit 1
+      ;;
+  esac
+fi
+
+if ! command -v npx >/dev/null 2>&1; then
+  echo "Erro: 'npx' não foi encontrado. Instale Node.js (que inclui npx) e tente novamente." >&2
+  exit 1
+fi
+
+if [[ "$ENV_FILE" != ".env.local" ]]; then
+  if [[ ! -f "$ENV_FILE" ]]; then
+    echo "Erro: arquivo de ambiente '$ENV_FILE' não encontrado." >&2
+    exit 1
+  fi
+  echo "Usando arquivo de ambiente: $ENV_FILE"
+else
+  if [[ ! -f ".env.local" ]]; then
+    echo "Erro: arquivo '.env.local' não encontrado na raiz do projeto." >&2
+    echo "Crie um arquivo .env.local com as variáveis DSDEPLOY_FTP_* necessárias." >&2
+    exit 1
+  fi
+  echo "Usando arquivo de ambiente padrão: .env.local"
+fi
+
+# Determina diretório de origem a partir do ENV_FILE (DSDEPLOY_FTP_LOCAL_DIR) ou usa .
+SOURCE_DIR="."
+if [[ -f "$ENV_FILE" ]]; then
+  env_local_dir="$(grep -E '^DSDEPLOY_FTP_LOCAL_DIR=' "$ENV_FILE" | tail -n 1 | cut -d'=' -f2- | tr -d '\r')"
+  if [[ -n "$env_local_dir" ]]; then
+    # remove aspas simples ou duplas em volta, se existirem
+    env_local_dir="${env_local_dir%\"}"
+    env_local_dir="${env_local_dir#\"}"
+    env_local_dir="${env_local_dir%\'}"
+    env_local_dir="${env_local_dir#\'}"
+    trimmed_env_local_dir="$(trim "$env_local_dir")"
+    if [[ -n "$trimmed_env_local_dir" ]]; then
+      SOURCE_DIR="$trimmed_env_local_dir"
+    fi
+  fi
+fi
+
+# Normaliza SOURCE_DIR relativo à raiz do projeto
+if [[ "$SOURCE_DIR" = /* ]]; then
+  SOURCE_PATH="$SOURCE_DIR"
+else
+  SOURCE_PATH="$PROJECT_ROOT/$SOURCE_DIR"
+fi
+
+if [[ ! -d "$SOURCE_PATH" ]]; then
+  echo "Erro: diretório de origem para deploy não encontrado: $SOURCE_PATH" >&2
+  exit 1
+fi
+
+echo "Diretório de origem para deploy: $SOURCE_PATH"
+
+trap cleanup_tmp_dir EXIT
+cleanup_tmp_dir
+mkdir -p "$TMP_DIR"
+
+load_ignore_patterns
+
+echo "Preparando arquivos de deploy em $TMP_DIR_NAME..."
+
+# Cria estrutura de diretórios respeitando o .deployignore
+(
+  cd "$SOURCE_PATH"
+  find . -type d -print | while IFS= read -r dir; do
+    rel="${dir#./}"
+    [[ -z "$rel" ]] && continue
+    if is_ignored "$rel"; then
+      continue
+    fi
+    mkdir -p "$TMP_DIR/$rel"
+  done
+
+  # Copia arquivos respeitando o .deployignore
+  find . -type f -print | while IFS= read -r file; do
+    rel="${file#./}"
+    if is_ignored "$rel"; then
+      continue
+    fi
+    dest_dir="$TMP_DIR/$(dirname "$rel")"
+    if [[ "$dest_dir" == "$TMP_DIR/." ]]; then
+      dest_dir="$TMP_DIR"
+    fi
+    mkdir -p "$dest_dir"
+    cp -p "$file" "$dest_dir/"
+  done
+)
+
+echo "Arquivos de deploy preparados. Iniciando upload via FTP..."
+
+if [[ "$ENV_FILE" != ".env.local" ]]; then
+  DSDEPLOY_FTP_LOCAL_DIR="$TMP_DIR_NAME" npx @dsabre/deploy-ftp "$ENV_FILE"
+else
+  DSDEPLOY_FTP_LOCAL_DIR="$TMP_DIR_NAME" npx @dsabre/deploy-ftp
+fi
+

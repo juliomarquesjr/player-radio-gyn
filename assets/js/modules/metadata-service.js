@@ -148,6 +148,8 @@ export const MetadataService = {
       this.onUpdate({
         song: metadata.song,
         title: metadata.title,
+        // O stream às vezes já entrega artista/faixa separados e a capa
+        track: metadata.track || null,
         songChanged
       });
     }

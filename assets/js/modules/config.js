@@ -10,6 +10,12 @@ export const CONFIG = {
     apiUrl: 'https://ws.audioscrobbler.com/2.0/'
   },
 
+  // iTunes Search API (fonte alternativa de capas, sem chave)
+  itunes: {
+    apiUrl: 'https://itunes.apple.com/search',
+    artworkSize: '600x600'
+  },
+
   // Stream Metadata Configuration
   stream: {
     metadataUrl: 'https://r16.ciclano.io/rpc/northshoppingsobral/streaminfo.get',

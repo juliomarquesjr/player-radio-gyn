@@ -10,6 +10,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="icon" type="image/png" href="assets/img/icon.png">
+  <!-- Antecipa o download do fundo (o navegador ignora o WebP se não suportar) -->
+  <link rel="preload" as="image" type="image/webp" href="assets/img/fundo.webp" media="(min-width: 901px)">
+  <link rel="preload" as="image" type="image/webp" href="assets/img/fundo-1280.webp" media="(max-width: 900px)">
+  <!-- Antecipa a conexão com a API de capas -->
+  <link rel="preconnect" href="https://lastfm.freetls.fastly.net" crossorigin>
 </head>
 <body>
   <!-- Background -->
@@ -22,7 +27,11 @@
     
     <!-- Logo -->
     <div class="logo-section">
-      <img src="assets/img/logo.png" alt="RadioGyn" class="logo-image">
+      <picture>
+        <source srcset="assets/img/logo.webp" type="image/webp">
+        <img src="assets/img/logo.png" alt="RadioGyn" class="logo-image"
+             width="400" height="501" fetchpriority="high">
+      </picture>
     </div>
 
     <!-- Player -->
@@ -119,7 +128,11 @@
 
     <!-- Logo Below Player -->
     <div class="logo-below-section">
-      <img src="assets/img/logoabaixo.png" alt="De Goiânia para o Mundo!" class="logo-below-image">
+      <picture>
+        <source srcset="assets/img/logoabaixo.webp" type="image/webp">
+        <img src="assets/img/logoabaixo.png" alt="De Goiânia para o Mundo!" class="logo-below-image"
+             width="760" height="50" loading="lazy" decoding="async">
+      </picture>
     </div>
   </div>
 

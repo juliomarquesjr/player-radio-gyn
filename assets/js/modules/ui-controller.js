@@ -4,7 +4,6 @@
  */
 
 import { DOM } from './dom-elements.js';
-import { addCacheBuster } from '../utils/helpers.js';
 
 /**
  * UI Controller - Manages all visual updates
@@ -20,10 +19,7 @@ export const UIController = {
       return;
     }
 
-    // Add cache-busting parameter to image URL
-    const cacheBustedUrl = addCacheBuster(imageUrl);
-
-    DOM.albumCover.src = cacheBustedUrl;
+    // Handlers antes do src: uma imagem em cache pode disparar o load de imediato
     DOM.albumCover.onload = () => {
       DOM.albumCover.classList.add('visible');
       DOM.albumPlaceholder.classList.add('hidden');
@@ -31,6 +27,10 @@ export const UIController = {
     DOM.albumCover.onerror = () => {
       this.showPlaceholder();
     };
+
+    // Sem cache-busting: a URL já muda a cada música e o parâmetro extra
+    // só forçaria o CDN a reenviar a mesma imagem
+    DOM.albumCover.src = imageUrl;
   },
 
   /**

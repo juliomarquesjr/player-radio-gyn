@@ -37,9 +37,33 @@ body {
 .bg-gradient {
   position: absolute;
   inset: 0;
-  background: url('../img/fundo.png');
+  /* Cor sólida enquanto a imagem carrega, evitando flash preto */
+  background-color: #0f0a1e;
+  /* image-set(): o navegador escolhe WebP e cai para JPEG onde não houver suporte */
+  background-image: image-set(
+    url('../img/fundo.webp') type('image/webp'),
+    url('../img/fundo.jpg') type('image/jpeg')
+  );
+  background-image: -webkit-image-set(
+    url('../img/fundo.webp') type('image/webp'),
+    url('../img/fundo.jpg') type('image/jpeg')
+  );
   background-size: cover;
   background-position: center;
+}
+
+/* Telas menores recebem a variante leve (1280px) */
+@media (max-width: 900px) {
+  .bg-gradient {
+    background-image: image-set(
+      url('../img/fundo-1280.webp') type('image/webp'),
+      url('../img/fundo-1280.jpg') type('image/jpeg')
+    );
+    background-image: -webkit-image-set(
+      url('../img/fundo-1280.webp') type('image/webp'),
+      url('../img/fundo-1280.jpg') type('image/jpeg')
+    );
+  }
 }
 
 /* Main Content */

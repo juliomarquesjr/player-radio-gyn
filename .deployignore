@@ -1,0 +1,26 @@
+# Arquivo de ignore para o deploy FTP
+# Sintaxe simples, semelhante ao .gitignore:
+# - Uma regra por linha
+# - Linhas começando com # são comentários
+# - Linhas em branco são ignoradas
+# - Suporta curingas simples (*, ?)
+
+# Pastas de controle e editor
+.git/
+.cursor/
+.vscode/
+
+# Arquivos de configuração sensíveis
+.env
+.env.*
+
+# Logs e arquivos temporários
+*.log
+*.tmp
+
+# Imagens originais em alta resolução (fonte para regerar as otimizadas)
+assets/img/src/
+
+# Artefatos de teste
+.playwright-mcp/
+
